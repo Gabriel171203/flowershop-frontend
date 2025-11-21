@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id" class="no-js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hubungi FlowerShop Indah untuk pemesanan bunga dan informasi lebih lanjut">
+    <title>Kontak Kami - FlowerShop Indah</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4a6f7d',
+                        secondary: '#2c3e50',
+                        accent: '#e74c3c',
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Include cart sidebar -->
+    <div id="cart-sidebar-placeholder">
+        <!-- Cart sidebar will be inserted here -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script>
+        // Load cart sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load cart sidebar
+            fetch('/cart-sidebar.html')
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('cart-sidebar-placeholder').innerHTML = html;
+                    // Initialize cart functionality
+                    if (typeof updateCartUI === 'function') {
+                        updateCartUI();
+                    }
+                    
+                    // Mobile menu toggle functionality
+                    // Initialize cart toggle buttons
+                    const cartToggle = document.getElementById('cart-toggle');
+                    const cartToggleMobile = document.getElementById('cart-toggle-mobile');
+                    
+                    // Load cart sidebar and initialize
+                    function initCart() {
+                        const cartSidebar = document.getElementById('cart-sidebar');
+                        const closeCartBtn = document.getElementById('close-cart');
+                        const cartOverlay = document.getElementById('cart-overlay');
+                        
+                        if (!cartSidebar || !cartOverlay) return;
+                        
+                        // Pastikan sidebar keranjang dalam keadaan tertutup saat pertama kali dimuat
+                        cartSidebar.classList.add('translate-x-full');
+                        cartSidebar.classList.remove('translate-x-0');
+                        
+                        // Inisialisasi event listeners
+                        if (cartToggle) {
+                            cartToggle.onclick = (e) => {
+                                e.preventDefault();
+                                toggleCart();
+                            };
+                        }
+                        
+                        if (cartToggleMobile) {
+                            cartToggleMobile.onclick = (e) => {
+                                e.preventDefault();
+                                toggleCart();
+                            };
+                        }
+                        
+                        if (closeCartBtn) {
+                            closeCartBtn.onclick = (e) => {
+                                e.preventDefault();
+                                closeCart();
+                            };
+                        }
+                        
+                        if (cartOverlay) {
+                            cartOverlay.onclick = (e) => {
+                                e.preventDefault();
+                                closeCart();
+                            };
+                        }
+                    }
+                    
+                    // Fungsi toggleCart yang diperbarui
+                    function toggleCart() {
+                        const cartSidebar = document.getElementById('cart-sidebar');
+                        const overlay = document.getElementById('cart-overlay');
+                        
+                        if (!cartSidebar || !overlay) return;
+                        
+                        // Toggle class untuk menampilkan/menyembunyikan keranjang
+                        const isOpen = cartSidebar.classList.toggle('translate-x-full');
+                        cartSidebar.classList.toggle('translate-x-0', !isOpen);
+                        
+                        // Tampilkan/sembunyikan overlay
+                        overlay.classList.toggle('hidden', isOpen);
+                        overlay.classList.toggle('block', !isOpen);
+                        
+                        // Atur overflow body
+                        document.body.style.overflow = !isOpen ? 'hidden' : '';
+                        
+                        // Update UI keranjang saat dibuka
+                        if (!isOpen && typeof updateCartUI === 'function') {
+                            updateCartUI();
+                        }
+                    }
+                    
+                    // Fungsi closeCart
+                    function closeCart() {
+                        const cartSidebar = document.getElementById('cart-sidebar');
+                        const overlay = document.getElementById('cart-overlay');
+                        
+                        if (cartSidebar) {
+                            cartSidebar.classList.remove('translate-x-0');
+                            cartSidebar.classList.add('translate-x-full');
+                        }
+                        
+                        if (overlay) {
+                            overlay.classList.add('hidden');
+                            overlay.classList.remove('block');
+                        }
+                        
+                        document.body.style.overflow = '';
+                    }
+                    
+                    // Panggil inisialisasi setelah cart sidebar selesai dimuat
+                    const checkCartLoaded = setInterval(() => {
+                        if (document.getElementById('cart-sidebar')) {
+                            clearInterval(checkCartLoaded);
+                            initCart();
+                        }
+                    }, 100);
+                });
+        });
+    </script>
+    
+    <style>
+        /* Custom styles that can't be done with Tailwind */
+        .hamburger {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: #2c3e50;
+            position: relative;
+        }
+        .hamburger:before,
+        .hamburger:after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 2px;
+            background: #2c3e50;
+            left: 0;
+            transition: all 0.3s;
+        }
+        .hamburger:before {
+            top: -6px;
+        }
+        .hamburger:after {
+            top: 6px;
+        }
+        .menu-toggle[aria-expanded="true"] .hamburger {
+            background: transparent;
+        }
+        .menu-toggle[aria-expanded="true"] .hamburger:before {
+            transform: rotate(45deg);
+            top: 0;
+        }
+        .menu-toggle[aria-expanded="true"] .hamburger:after {
+            transform: rotate(-45deg);
+            top: 0;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-white">
+    <!-- Skip to main content for better accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:rounded">
+        Langsung ke konten utama
+    </a>
+
+    <!-- Header -->
+    <header class="bg-white shadow-md fixed w-full top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <h1 class="text-2xl md:text-3xl font-bold text-primary">
+                    <a href="/" class="flex items-center">
+                        <span class="mr-2">🌸</span> FlowerShop Indah
+                    </a>
+                </h1>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-6" aria-label="Main navigation">
+                    <ul class="flex space-x-6">
+                        <li><a href="/" class="text-gray-600 hover:text-primary transition-colors">Beranda</a></li>
+                        <li><a href="/products.html" class="text-gray-600 hover:text-primary transition-colors">Produk</a></li>
+                        <li><a href="/about.html" class="text-gray-600 hover:text-primary transition-colors">Tentang Kami</a></li>
+                        <li><a href="/contact.html" class="text-primary font-medium hover:text-secondary transition-colors">Kontak</a></li>
+                    </ul>
+                    
+                    <!-- Cart Button -->
+                    <button id="cart-toggle" class="relative p-2 text-gray-600 hover:text-primary transition-colors">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count" class="cart-count absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                </nav>
+                
+                <!-- Mobile menu and cart -->
+                <div class="flex items-center md:hidden">
+                    <!-- Cart Button (Mobile) -->
+                    <button id="cart-toggle-mobile" class="p-2 text-gray-600 hover:text-primary transition-colors relative mr-2">
+                        <i class="fas fa-shopping-cart text-xl"></i>
+                        <span id="cart-count-mobile" class="cart-count absolute -top-1 -right-1 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                    </button>
+                    
+                    <!-- Mobile menu button -->
+                    <button class="p-2 focus:outline-none" id="mobile-menu-button" aria-label="Toggle menu" aria-expanded="false">
+                        <span class="hamburger"></span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div class="md:hidden hidden" id="mobile-menu">
+                <nav class="px-2 pt-2 pb-4 space-y-1">
+                    <a href="/" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Beranda</a>
+                    <a href="/products.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Produk</a>
+                    <a href="/about.html" class="block px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-primary hover:bg-gray-50">Tentang Kami</a>
+                    <a href="/contact.html" class="block px-3 py-2 rounded-md text-base font-medium text-primary bg-gray-100">Kontak</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="pt-20">
+        <!-- Page Header -->
+        <section class="bg-gradient-to-r from-primary/10 to-accent/5 py-12 md:py-16">
+            <div class="container mx-auto px-4 text-center">
+                <h1 class="text-3xl md:text-4xl font-bold text-secondary mb-4">Hubungi Kami</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Kami siap membantu Anda dengan segala pertanyaan dan kebutuhan bunga Anda</p>
+            </div>
+        </section>
+
+        <!-- Contact Form Section -->
+        <section class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="md:flex">
+                        <!-- Contact Form -->
+                        <div class="w-full md:w-1/2 p-8">
+                            <h2 class="text-2xl font-bold text-secondary mb-2">Kirim Pesan</h2>
+                            <p class="text-gray-600 mb-6">Isi formulir di bawah ini dan kami akan segera menghubungi Anda</p>
+                            
+                            <form class="space-y-4">
+                                <div class="relative">
+                                    <input type="text" id="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                                    <label for="name" class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-500 transition-all">Nama Lengkap</label>
+                                    <span class="absolute right-3 top-3 text-gray-400"><i class="far fa-user"></i></span>
+                                </div>
+                                
+                                <div class="relative">
+                                    <input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required>
+                                    <label for="email" class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-500 transition-all">Alamat Email</label>
+                                    <span class="absolute right-3 top-3 text-gray-400"><i class="far fa-envelope"></i></span>
+                                </div>
+                                
+                                <div class="relative">
+                                    <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <label for="phone" class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-500 transition-all">Nomor Telepon (Opsional)</label>
+                                    <span class="absolute right-3 top-3 text-gray-400"><i class="fas fa-phone-alt"></i></span>
+                                </div>
+                                
+                                <div class="relative">
+                                    <select id="subject" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent appearance-none bg-white" required>
+                                        <option value="" disabled selected></option>
+                                        <option value="order">Pertanyaan Pemesanan</option>
+                                        <option value="product">Informasi Produk</option>
+                                        <option value="custom">Pesanan Kustom</option>
+                                        <option value="other">Lainnya</option>
+                                    </select>
+                                    <label for="subject" class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-500 transition-all">Subjek Pesan</label>
+                                    <span class="absolute right-3 top-3 text-gray-400 pointer-events-none"><i class="far fa-comment-dots"></i></span>
+                                </div>
+                                
+                                <div class="relative">
+                                    <textarea id="message" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" required></textarea>
+                                    <label for="message" class="absolute left-4 -top-2.5 bg-white px-1 text-sm text-gray-500 transition-all">Pesan Anda</label>
+                                </div>
+                                
+                                <div class="pt-2">
+                                    <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-medium py-2 px-4 rounded-lg transition-colors duration-300 flex items-center justify-center space-x-2">
+                                        <span>Kirim Pesan</span>
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Contact Info -->
+                        <div class="w-full md:w-1/2 bg-gray-50 p-8">
+                            <h2 class="text-2xl font-bold text-secondary mb-6">Informasi Kontak</h2>
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="bg-primary/10 p-2 rounded-full mr-4">
+                                        <i class="fas fa-map-marker-alt text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Alamat</h4>
+                                        <p class="text-gray-600">Jl. Bunga Indah No. 123, Jakarta</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-primary/10 p-2 rounded-full mr-4">
+                                        <i class="fas fa-phone-alt text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Telepon</h4>
+                                        <p class="text-gray-600">+62 123 4567 890</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-primary/10 p-2 rounded-full mr-4">
+                                        <i class="fas fa-envelope text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Email</h4>
+                                        <p class="text-gray-600">info@flowershopindah.com</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-start">
+                                    <div class="bg-primary/10 p-2 rounded-full mr-4">
+                                        <i class="far fa-clock text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-800">Jam Buka</h4>
+                                        <p class="text-gray-600">Senin - Minggu: 08.00 - 21.00 WIB</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="pt-4">
+                                    <h4 class="font-medium text-gray-800 mb-3">Ikuti Kami</h4>
+                                    <div class="flex space-x-4">
+                                        <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" aria-label="Facebook">
+                                            <i class="fab fa-facebook-f"></i>
+                                        </a>
+                                        <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" aria-label="Instagram">
+                                            <i class="fab fa-instagram"></i>
+                                        </a>
+                                        <a href="#" class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-colors" aria-label="WhatsApp">
+                                            <i class="fab fa-whatsapp"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Map Section -->
+                <div class="mt-16">
+                    <h2 class="text-2xl font-bold text-secondary mb-6 text-center">Temukan Kami di Peta</h2>
+                    <div class="rounded-xl overflow-hidden shadow-lg">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.5221098067!2d106.82250931529471!3d-6.175972395505945!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f5d2e8e2f8b5%3A0x3b8b9d7c1b1b1b1b!2sFlowerShop%20Indah!5e0!3m2!1sid!2sid!4v1620000000000!5m2!1sid!2sid" 
+                            width="100%" 
+                            height="450" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy"
+                            class="w-full"
+                            title="Lokasi FlowerShop Indah">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-secondary text-white pt-12 pb-6">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">FlowerShop Indah</h3>
+                    <p class="text-gray-300 text-sm">Menyediakan rangkaian bunga terbaik untuk semua momen spesial dalam hidup Anda.</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-white hover:text-accent transition-colors" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-accent transition-colors" aria-label="Instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-white hover:text-accent transition-colors" aria-label="WhatsApp">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Tautan Cepat</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/" class="text-gray-300 hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="/products.html" class="text-gray-300 hover:text-white transition-colors">Produk</a></li>
+                        <li><a href="/about.html" class="text-gray-300 hover:text-white transition-colors">Tentang Kami</a></li>
+                        <li><a href="/contact.html" class="text-white font-medium">Kontak</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Kontak Kami</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-2 text-accent"></i>
+                            <span>Jl. Bunga Indah No. 123, Jakarta</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt mr-2 text-accent"></i>
+                            <span>+62 123 4567 890</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2 text-accent"></i>
+                            <span>info@flowershopindah.com</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Jam Buka</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li class="flex justify-between">
+                            <span>Senin - Jumat</span>
+                            <span>08.00 - 21.00 WIB</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Sabtu - Minggu</span>
+                            <span>09.00 - 20.00 WIB</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 pt-6">
+                <p class="text-center text-gray-400 text-sm">&copy; 2025 FlowerShop Indah. Semua hak dilindungi.</p>
+                <div class="flex justify-center space-x-4 mt-2">
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Kebijakan Privasi</a>
+                    <span class="text-gray-600">|</span>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Syarat & Ketentuan</a>
+                    <span class="text-gray-600">|</span>
+                    <a href="#" class="text-gray-400 hover:text-white text-sm">Kebijakan Pengembalian</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="back-to-top" class="fixed bottom-6 right-6 bg-primary text-white p-3 rounded-full shadow-lg opacity-0 invisible transition-all duration-300">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // Mobile menu toggle functionality
+        const menuToggle = document.querySelector('.menu-toggle');
+        const mainNav = document.querySelector('.main-nav');
+        
+        if (menuToggle && mainNav) {
+            menuToggle.addEventListener('click', () => {
+                const isExpanded = menuToggle.getAttribute('aria-expanded') === 'true' || false;
+                menuToggle.setAttribute('aria-expanded', !isExpanded);
+                mainNav.classList.toggle('active');
+            });
+            
+            // Close mobile menu when clicking on a nav link
+            document.querySelectorAll('.main-nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    mainNav.classList.remove('active');
+                });
+            });
+        }
+
+        // Back to top button
+        const backToTopButton = document.getElementById('back-to-top');
+        if (backToTopButton) {
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.remove('opacity-100', 'visible');
+                    backToTopButton.classList.add('opacity-0', 'invisible');
+                }
+            });
+            
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // Form input handling
+        function setupInputIcon(input) {
+            const icon = input.closest('.input-group')?.querySelector('.input-icon');
+            if (!icon) return;
+            
+            const toggleIcon = (event) => {
+                // Skip jika event focus/blur berasal dari elemen dalam group yang sama
+                if (event && event.relatedTarget && 
+                    input.parentNode.contains(event.relatedTarget)) {
+                    return;
+                }
+                
+                const isFocused = document.activeElement === input;
+                let hasValue = false;
+                
+                if (input.tagName === 'SELECT') {
+                    hasValue = input.selectedIndex > 0;
+                } else {
+                    hasValue = input.value.trim() !== '';
+                }
+                
+                if (hasValue || isFocused) {
+                    icon.style.opacity = '0';
+                    icon.style.transform = 'translateX(-10px)';
+                } else {
+                    icon.style.opacity = '1';
+                    icon.style.transform = 'translateX(0)';
+                }
+            };
+
+            // Hapus event listener lama
+            const newToggleIcon = toggleIcon.bind(input);
+            
+            // Tambahkan event listener baru
+            input.addEventListener('input', newToggleIcon);
+            input.addEventListener('focus', newToggleIcon);
+            input.addEventListener('blur', newToggleIcon);
+            input.addEventListener('change', newToggleIcon);
+            
+            // Inisialisasi status awal
+            newToggleIcon();
+        }
+
+        // Setup for all inputs and textareas with input-group
+        document.querySelectorAll('.input-group input, .input-group textarea, .input-group select').forEach(setupInputIcon);
+
+        // Form submission
+        const contactForm = document.querySelector('form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                // Add your form submission logic here
+                alert('Terima kasih! Pesan Anda telah terkirim.');
+                contactForm.reset();
+                
+                // Reset all input icons after form reset
+                document.querySelectorAll('.input-group input, .input-group textarea, .input-group select').forEach(input => {
+                    const icon = input.closest('.input-group')?.querySelector('.input-icon');
+                    if (icon) {
+                        icon.style.opacity = '1';
+                        icon.style.transform = 'translateX(0)';
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
